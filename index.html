@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ข้อสอบ Cloud Computing (80 ข้อ)</title>
+    <style>
+        :root {
+            --color-correct: #28a745;
+            --color-incorrect: #dc3545;
+            --color-neutral: #007bff;
+            --color-bg: #ffffff; /* WHITE */
+            --color-text: #333;
+            --color-light-gray: #f8f9fa; /* Light Gray for background */
+            --color-border: #dee2e6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f4f7f6; /* Lightest gray for page background */
+            color: var(--color-text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: var(--color-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--color-neutral);
+        }
+
+        /* --- Score Container Styling (Sticky/Fixed) --- */
+        #score-container {
+            position: sticky;
+            top: 0;
+            background-color: var(--color-bg);
+            padding: 15px 20px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for white bar */
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        #score {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--color-neutral);
+        }
+
+        .quiz-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            background-color: var(--color-neutral);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.3s;
+        }
+
+        .control-btn:hover {
+            opacity: 0.8;
+        }
+
+        #reset-quiz {
+            background-color: var(--color-incorrect);
+        }
+
+        /* --- Question Block Styling --- */
+        .question-block {
+            margin-bottom: 30px;
+            border: 1px solid var(--color-border);
+            background-color: var(--color-bg);
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .question-block p {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 12px 15px;
+            border: 1px solid var(--color-border);
+            background-color: var(--color-light-gray);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: block;
+        }
+
+        .option:hover {
+            background-color: #e9ecef;
+        }
+
+        .option input {
+            margin-right: 10px;
+        }
+        
+        /* สถานะเมื่อเลือกแล้ว */
+        .option.selected {
+            border-color: var(--color-neutral);
+            background-color: #e6f2ff;
+        }
+
+        /* สถานะหลังตรวจ */
+        .option.correct {
+            background-color: #d4edda;
+            border-color: var(--color-correct);
+            color: var(--color-text);
+            font-weight: bold;
+        }
+
+        .option.incorrect {
+            background-color: #f8d7da;
+            border-color: var(--color-incorrect);
+            color: var(--color-text);
+        }
+
+        /* เมื่อเลือกผิด และแสดงข้อที่ถูก */
+        .option.correct-answer {
+            background-color: #d4edda;
+            border-color: var(--color-correct);
+            font-weight: bold;
+            color: var(--color-text);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #fff3cd; /* Light warning color */
+            border: 1px solid #ffeeba;
+            display: none; /* ซ่อนไว้ก่อน */
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback strong {
+            color: #856404; /* Darker text for visibility */
+        }
+
+        button.confirm-btn {
+            margin-top: 15px;
+            background-color: var(--color-correct);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+
+        button.confirm-btn:hover {
+            opacity: 0.8;
+        }
+
+        button.confirm-btn:disabled {
+            background-color: #aaa;
+            cursor: not-allowed;
+        }
+        
+        .option input[type="radio"]:disabled {
+            cursor: not-allowed;
+        }
+
+        /* --- Responsive Adjustments (Mobile) --- */
+        @media (max-width: 600px) {
+            .container {
+                width: 95%;
+                padding: 10px;
+                margin-top: 10px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            #score-container {
+                /* For responsive/mobile view, make it fixed to ensure it's always visible */
+                position: fixed;
+                width: 90%; 
+                top: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+                padding: 10px;
+                margin-bottom: 0;
+                border-radius: 0 0 8px 8px;
+            }
+            
+            .quiz-controls {
+                width: 100%;
+                justify-content: space-around;
+            }
+            
+            .control-btn {
+                flex: 1;
+            }
+
+            /* Push content down so it doesn't hide behind the fixed score bar */
+            .container {
+                padding-top: 120px; 
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="score-container">
+        <div id="score">
+            คะแนน: 0 / 80
+        </div>
+        <div class="quiz-controls">
+            <button id="show-all" class="control-btn">ดูเฉลยทั้งหมด</button>
+            <button id="reset-quiz" class="control-btn">รีเซ็ตทั้งหมด</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>ข้อสอบปรนัย Cloud Computing (80 ข้อ)</h1>
+        <div id="quiz-container">
+            </div>
+    </div>
+
+    <script>
+        // *** 80 QUESTIONS GENERATED FROM THE PROVIDED PDF CONTENT (UNITS 1-5) ***
+        const quizData = [
+            {
+                question: "1. ข้อใด **ไม่ใช่** 1 ใน 5 คุณสมบัติสำคัญ (Essential Characteristics) ของ Cloud Computing ตามนิยามของ NIST?",
+                options: [
+                    "บริการด้วยตัวเองตามความต้องการ (On-demand self-service)",
+                    "การประมวลผลแบบรวมศูนย์ (Centralized Computing)",
+                    "ความยืดหยุ่นที่รวดเร็ว (Rapid elasticity)",
+                    "บริการที่วัดได้ (Measured service)"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "ตามนิยามของ NIST คุณสมบัติ 5 ประการคือ 1) บริการด้วยตัวเองตามความต้องการ, 2) การเข้าถึงเครือข่ายกว้างขวาง, 3) กลุ่มทรัพยากรที่หลากหลาย, 4) ความยืดหยุ่นที่รวดเร็ว, และ 5) บริการที่วัดได้ ส่วน 'การประมวลผลแบบรวมศูนย์' เป็นรูปแบบดั้งเดิมก่อน Cloud Computing"
+            },
+            {
+                question: "2. รูปแบบการให้บริการ Cloud แบบใด (Service Model) ที่ผู้ใช้บริการสามารถจัดการได้ถึงระดับระบบปฏิบัติการ (OS) และติดตั้งแอปพลิเคชันเองได้ แต่ไม่สามารถควบคุมโครงสร้างพื้นฐาน (Hardware) ได้?",
+                options: [
+                    "Software as a Service (SaaS)",
+                    "Platform as a Service (PaaS)",
+                    "Infrastructure as a Service (IaaS)",
+                    "Networking as a Service (NaaS)"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "IaaS ให้บริการทรัพยากรพื้นฐาน เช่น กำลังการประมวลผล พื้นที่จัดเก็บ และระบบเครือข่าย ทำให้ผู้ใช้สามารถติดตั้งระบบปฏิบัติการและแอปพลิเคชันได้เอง แต่ไม่สามารถเข้าถึงโครงสร้างภายใต้บริการนั้นได้ "
+            },
+            {
+                question: "3. รูปแบบการปรับใช้ (Deployment Model) แบบใด ที่โครงสร้างถูกแบ่งปันโดยกลุ่มหน่วยงานที่มีเป้าหมายหรือมาตรฐานร่วมกัน?",
+                options: [
+                    "คลาวด์ส่วนตัว (Private Cloud)",
+                    "คลาวด์สาธารณะ (Public Cloud)",
+                    "คลาวด์ผสม (Hybrid Cloud)",
+                    "คลาวด์ชุมชน (Community Cloud)"
+                ],
+                correctAnswerIndex: 3,
+                reasoning: "คลาวด์ชุมชน (Community cloud) เป็นโครงสร้างภายในที่ถูกแบ่งปันโดยกลุ่มหน่วยงานหนึ่ง เพื่อสนับสนุนนโยบาย ความต้องการ หรือจุดมุ่งหมายร่วมกันของกลุ่มหน่วยงาน"
+            },
+            {
+                question: "4. ข้อใดคือข้อเสียที่เด่นชัดที่สุดของการประมวลผลกลุ่มเมฆ เมื่อเทียบกับการติดตั้งระบบคอมพิวเตอร์ไว้ในหน่วยงาน?",
+                options: [
+                    "ค่าใช้จ่ายในการดำเนินงานสูงกว่าการลงทุนซื้อฮาร์ดแวร์เอง",
+                    "ความต้องการเชื่อมต่ออินเทอร์เน็ต และไม่สามารถควบคุมทรัพยากรได้เท่าการติดตั้งระบบเอง",
+                    "ความสามารถในการขยายตัว (Scalability) จำกัด",
+                    "ไม่มีการคิดค่าใช้จ่ายตามการใช้งานจริง (Measured Service)"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "ข้อเสียที่เด่นชัดคือ หากการเชื่อมต่ออินเทอร์เน็ตขาดหายไป จะทำให้ไม่สามารถเข้าถึงข้อมูลและแอปพลิเคชันได้ และยังมีประเด็นเรื่องความมั่นคงปลอดภัย/การควบคุมทรัพยากรที่น้อยกว่าการติดตั้งระบบคอมพิวเตอร์ไว้ในหน่วยงาน"
+            },
+            {
+                question: "5. การประมวลผลรูปแบบใด ที่รวมเอาหน่วยประมวลผลกลาง (CPU) หน่วยความจำหลัก (Main Memory) และอุปกรณ์ I/O มาเชื่อมต่อเข้าด้วยกันเพื่อเพิ่มกำลังการประมวลผลให้สูงขึ้น มักใช้ในเรื่องการประมวลผลทางวิทยาศาสตร์?",
+                options: [
+                    "การประมวลผลแบบขนาน (Parallel Computing)",
+                    "การประมวลผลศักยภาพสูง (High-performance Computing)",
+                    "การประมวลผลแบบกริช (Grid Computing)",
+                    "การประมวลผลแบบควอนตัม (Quantum Computing)"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "การประมวลผลศักยภาพสูง (High-performance Computing) เป็นระบบประมวลผลที่รวมเอาหน่วยประมวลผลกลาง หน่วยความจำหลัก และอุปกรณ์ I/O มาเชื่อมต่อเข้าด้วยกันเพื่อเพิ่มกำลังการประมวลผลให้สูงขึ้น มักใช้ในเรื่องการประมวลผลทางวิทยาศาสตร์"
+            },
+            {
+                question: "6. เทคโนโลยีหลักที่ขับเคลื่อนระบบ Cloud ในทุกรูปแบบการปรับใช้และบริการ คือเทคโนโลยีใดบ้าง?",
+                options: [
+                    "Quantum Computing และ Network Computing",
+                    "Virtualization และ Containerization",
+                    "Distributed Computing และ Cluster Computing",
+                    "High-performance Computing และ Parallel Computing"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "เทคโนโลยีหลักในการขับเคลื่อนระบบคลาวด์ในทุกรูปแบบการปรับใช้ และทุกรูปแบบการให้บริการ คือ เทคโนโลยีเสมือน (Virtualization) และ เทคโนโลยีบรรจุคอนเทนเนอร์ (Containerization)"
+            },
+            {
+                question: "7. ไฮเปอร์ไวเซอร์ (Hypervisor) ประเภทใดที่ปฏิสัมพันธ์กับฮาร์ดแวร์โดยตรงโดยที่ไม่จำเป็นต้องติดตั้งระบบปฏิบัติการก่อนติดตั้งซอฟต์แวร์?",
+                options: [
+                    "ไฮเปอร์ไวเซอร์ประเภท 1 (Type 1 hypervisor)",
+                    "ไฮเปอร์ไวเซอร์ประเภท 2 (Type 2 hypervisor)",
+                    "ไฮเปอร์ไวเซอร์แบบ Paravirtualization",
+                    "ไฮเปอร์ไวเซอร์แบบ Host-based"
+                ],
+                correctAnswerIndex: 0,
+                reasoning: "ไฮเปอร์ไวเซอร์ประเภท 1 เป็นไฮเปอร์ไวเซอร์ที่ปฏิสัมพันธ์กับฮาร์ดแวร์โดยตรงโดยที่ไม่จำเป็นต้องติดตั้งระบบปฏิบัติการก่อนติดตั้งซอฟต์แวร์นี้"
+            },
+            {
+                question: "8. ข้อใดคือชื่อคำสั่งพิเศษของหน่วยประมวลผลกลาง AMD ที่รองรับการทำเสมือนโดยใช้ฮาร์ดแวร์ช่วย?",
+                options: [
+                    "Intel VT-x",
+                    "KVM",
+                    "AMD-V (หรือ SVM)",
+                    "QEMU"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "ส่วนขยายคำสั่งของหน่วยประมวลผลกลาง Intel และ AMD เรียกว่า VT-x และ SVM (AMD-V) ตามลำดับ"
+            },
+            {
+                question: "9. การทำเสมือนรูปแบบใดที่ประสิทธิภาพการทำงานช้า เพราะต้องใช้วิธีการแปลงคำสั่งของหน่วยประมวลผลกลางจากระบบปฏิบัติการเกสต์ไปยังไฮเปอร์ไวเซอร์เพื่อเข้าถึงฮาร์ดแวร์อีกที?",
+                options: [
+                    "การทำเสมือนแบบเต็ม (Full virtualization)",
+                    "การทำเสมือนแบบด้านข้าง (Paravirtualization)",
+                    "การทำเสมือนโดยใช้ฮาร์ดแวร์ช่วย (Hardware assisted virtualization)",
+                    "การทำเสมือนแบบ Nested"
+                ],
+                correctAnswerIndex: 0,
+                reasoning: "ในการทำเสมือนแบบเต็ม เป็นวิธีการที่ต้องใช้วิธีการแปลงคำสั่งของหน่วยประมวลผลกลางจากระบบปฏิบัติการเกสต์ไปยังไฮเปอร์ไวเซอร์ ซึ่งมีค่าใช้จ่ายมากและทำให้ประสิทธิภาพช้า"
+            },
+            {
+                question: "10. เครื่องมือใดของโปรแกรม KVM ที่เป็นเครื่องมือสำหรับการจัดการทั่วไปเกี่ยวกับเครื่องคอมพิวเตอร์เสมือน เช่น การเปิด/ปิด หรือแสดงรายการ?",
+                options: [
+                    "virt-install",
+                    "virsh",
+                    "QEMU",
+                    "virt-viewer"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "`virsh` เป็นเครื่องมือสำหรับจัดการทั่วไปเกี่ยวกับเครื่องคอมพิวเตอร์เสมือน มีคำสั่งย่อยตามอาร์กิวเมนต์เพิ่มเติม เช่น `virsh start`, `virsh shutdown` และ `virsh list`"
+            },
+            {
+                question: "11. โปรแกรม Cockpit ที่ใช้บริหารจัดการ KVM ผ่านเว็บ ทำงานที่พอร์ตใดโดยค่าเริ่มต้น?",
+                options: [
+                    "พอร์ต 22 (SSH)",
+                    "พอร์ต 8080 (Web)",
+                    "พอร์ต 5900 (VNC)",
+                    "พอร์ต 9090 (Cockpit)"
+                ],
+                correctAnswerIndex: 3,
+                reasoning: "ค่าเริ่มต้นการทำงานของ `cockpit` จะทำงานที่พอร์ต 9090"
+            },
+            {
+                question: "12. คำสั่งใดใช้ในการตรวจสอบว่าเครื่องคอมพิวเตอร์รองรับส่วนขยายการทำเสมือน (VT-x/SVM) หรือไม่ บนระบบปฏิบัติการ Linux?",
+                options: [
+                    "# lscpu | grep Architecture",
+                    "# cat /etc/os-release | grep Virtualization",
+                    "# cat /proc/cpuinfo | egrep \"vmx|svm\"",
+                    "# virsh net-list --all"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "เราสามารถตรวจสอบว่าหน่วยประมวลผลกลางสนับสนุนส่วนขยาย Inter VT-x หรือ SVM หรือไม่ด้วยคำสั่ง `# cat /proc/cpuinfo | egrep \"vmx|svm\"` หรือ `# lscpu | grep Virtualization`"
+            },
+            {
+                question: "13. ในการสร้างเครื่องคอมพิวเตอร์เสมือนด้วยคำสั่ง `virt-install` พารามิเตอร์ใดที่ใช้ในการกำหนดขนาดพื้นที่เก็บข้อมูลที่ต้องการจอง และ **ไม่สามารถลดขนาดพื้นที่ได้ในภายหลัง**?",
+                options: [
+                    "--memory",
+                    "--vcpus",
+                    "--disk size",
+                    "--network bridge"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "พารามิเตอร์ `--disk size` คือขนาดของพื้นที่เก็บข้อมูลที่ต้องการจอง และไม่สามารถลดขนาดพื้นที่ได้ในภายหลัง"
+            },
+            {
+                question: "14. หากต้องการบังคับปิดการทำงานของเครื่องคอมพิวเตอร์เสมือน KVM ทันที (เหมือนกดสวิตซ์ปิดเครื่อง) ควรใช้คำสั่งใด?",
+                options: [
+                    "virsh shutdown <vm_name>",
+                    "virsh pause <vm_name>",
+                    "virsh destroy <vm_name>",
+                    "virsh undefine <vm_name>"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "คำสั่ง `virsh destroy <vm_name>` ใช้สำหรับบังคับปิดทันทีเครื่องคอมพิวเตอร์เสมือน"
+            },
+            {
+                question: "15. คำสั่งใดใช้ในการลบเครื่องคอมพิวเตอร์เสมือน KVM ออกจากรายการ **พร้อมทั้งลบข้อมูลในฮาร์ดดิสก์ (แฟ้มข้อมูล) ทุกอย่าง** ที่เกี่ยวข้องออกด้วย?",
+                options: [
+                    "virsh undefine <vm_name>",
+                    "virsh undefine <vm_name> --remove-all-storage",
+                    "virsh delete <vm_name>",
+                    "virsh snapshot-delete <vm_name> --all"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่ง `virsh undefine --remove-all-storage` จะลบทั้งการตั้งค่าเครื่องคอมพิวเตอร์เสมือนและข้อมูลบนดิสก์ทุกอย่างที่เกี่ยวข้อง"
+            },
+            {
+                question: "16. การบันทึกสถานะของเครื่องคอมพิวเตอร์เสมือนเพื่อหยุดการทำงาน (Snapshot) โดยใช้คำสั่ง `virsh snapshot-create-as` มีเงื่อนไขขั้นต่ำคือข้อใด?",
+                options: [
+                    "เครื่องคอมพิวเตอร์เสมือนจะต้องอยู่ในสถานะ 'Running'",
+                    "ดิสก์ทุกดิสก์ในเครื่องคอมพิวเตอร์เสมือนจะต้องอยู่ในรูปแบบ Qcow2 เท่านั้น",
+                    "ต้องระบุพอร์ต VNC ให้คงที่",
+                    "ต้องติดตั้งแพ็กเกจ `libguestfs-tools` ก่อน"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "การบันทึกสถานะของเครื่องคอมพิวเตอร์เสมือนนั้นมีเงื่อนไขขั้นต่ำ คือ เครื่องคอมพิวเตอร์เสมือนจะต้องปิดการทำงานอยู่และดิสก์ทุกดิสก์ในเครื่องคอมพิวเตอร์เสมือนจะต้องอยู่ในรูปแบบ Qcow2 เท่านั้น"
+            },
+            {
+                question: "17. คำสั่ง `virt-sysprep` มีจุดประสงค์หลักเพื่ออะไรในการทำแม่แบบ (Template) เครื่องเสมือน?",
+                options: [
+                    "ใช้ในการกำหนดจำนวน CPU/RAM ของเครื่องเสมือนใหม่",
+                    "ใช้ในการพักการทำงาน (Suspend) เครื่องเสมือนชั่วคราว",
+                    "ใช้ในการลบข้อมูลขยะ บันทึกการใช้งาน และเปลี่ยนรหัสผ่านเพื่อเตรียมเครื่องเสมือนสำหรับทำสำเนา",
+                    "ใช้ในการโคลนเครื่องเสมือน (Clone) โดยอัตโนมัติ"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "เครื่องมือ `virt-sysprep` สำหรับลบข้อมูลขยะ บันทึกการใช้งาน เปลี่ยนรหัสผ่าน หรือตั้งค่าอื่น ๆ ได้ตามต้องการ เพื่อเตรียมเครื่องเสมือนสำหรับทำสำเนา"
+            },
+            {
+                question: "18. วัตถุพื้นฐานที่สำคัญในระบบ Docker คืออะไร ซึ่งมีคุณลักษณะที่สำคัญคือ **ไม่สามารถแก้ไขได้ (Immutable)** และถูกใช้เป็นแม่แบบในการสร้าง Container?",
+                options: [
+                    "Container",
+                    "Data Volume",
+                    "Image",
+                    "Registry"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "อิมเมจ (Image) คือ ซอฟต์แวร์ที่ถูกสร้างด้วยด็อกเกอร์โฮสต์และบรรจุไว้อยู่ในรูปแบบแพ็คเกจของด็อกเกอร์ คุณลักษณะที่สำคัญของอิมเมจคือ ไม่สามารถแก้ไขได้ (Immutable)"
+            },
+            {
+                question: "19. ข้อใดคือชื่อรีจีสตรีหลัก (Registry) ของระบบ Docker ที่เป็นศูนย์กลางในการรวบรวม Image ไว้ให้ Docker Host สามารถดาวน์โหลดไปใช้งานได้?",
+                options: [
+                    "Google Cloud Platform",
+                    "GitHub",
+                    "Docker Hub",
+                    "Amazon Web Service"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "รีจีสตรีหลักของระบบด็อกเกอร์คือ ด็อกเกอร์ฮับ (Docker Hub) ซึ่งเป็นศูนย์กลางที่รวบรวมอิมเมจไว้"
+            },
+            {
+                question: "20. หลักการทำงานของเทคโนโลยีบรรจุคอนเทนเนอร์แตกต่างจากเทคโนโลยีเสมือนอย่างไรในแง่ของทรัพยากรที่ใช้?",
+                options: [
+                    "เทคโนโลยีเสมือนไม่ได้จำลองฮาร์ดแวร์ แต่คอนเทนเนอร์จำลอง",
+                    "คอนเทนเนอร์ไม่ได้จำลองฮาร์ดแวร์และไม่จำเป็นต้องบรรจุระบบปฏิบัติการ",
+                    "คอนเทนเนอร์ต้องพึ่งพาชุดคำสั่งพิเศษของหน่วยประมวลผลกลาง (VT-x/SVM) แต่เทคโนโลยีเสมือนไม่ต้อง",
+                    "เทคโนโลยีเสมือนมีขนาดเล็กกว่าคอนเทนเนอร์มาก"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "เทคโนโลยีคอนเทนเนอร์ไม่ได้จำลองฮาร์ดแวร์หรือการทำงานของอุปกรณ์ใด ๆ และไม่จำเป็นต้องบรรจุระบบปฏิบัติการ ทำให้ขนาดของคอนเทนเนอร์มีขนาดเล็กกว่ามาก"
+            },
+            {
+                question: "21. หากต้องการสร้างคอนเทนเนอร์และเชื่อมต่อไดเรกทอรีบนโฮสต์ `/root/data` เข้ากับไดเรกทอรีในคอนเทนเนอร์ `/app/data` ควรใช้พารามิเตอร์ใดในคำสั่ง `docker run`?",
+                options: [
+                    "-e /root/data:/app/data",
+                    "-v /root/data:/app/data",
+                    "-p /root/data:/app/data",
+                    "--alias /root/data:/app/data"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "พารามิเตอร์ของการเชื่อมที่เก็บข้อมูล (Data Volume) คือ `-v <ไดเรกทอรีบนโฮสต์>:<ไดเรกทอรีบนคอนเทนเนอร์>`"
+            },
+            {
+                question: "22. คำสั่งใดใช้ในการตรวจสอบการทำงานของคอนเทนเนอร์ทั้งหมด (รวมถึงคอนเทนเนอร์ที่หยุดการทำงานไปแล้ว) บน Docker Host?",
+                options: [
+                    "docker inspect",
+                    "docker image ls",
+                    "docker ps",
+                    "docker ps -a"
+                ],
+                correctAnswerIndex: 3,
+                reasoning: "คำสั่ง `docker ps -a` จะแสดงรายการของคอนเทนเนอร์ทั้งหมดที่เคยถูกสร้าง แต่ยังไม่ถูกลบออกจากเครื่อง"
+            },
+            {
+                question: "23. หากคุณต้องการหยุดการทำงานของโพรเซสในคอนเทนเนอร์ชั่วคราว โดยที่คอนเทนเนอร์ยังคงอยู่ในสถานะทำงานและยังจองพื้นที่หน่วยความจำหลักอยู่ ควรใช้คำสั่งใด?",
+                options: [
+                    "docker stop <name>",
+                    "docker kill <name>",
+                    "docker pause <name>",
+                    "docker rm <name>"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "การหยุดการทำงานของคอนเทนเนอร์ชั่วคราวจะใช้คำสั่ง `docker pause`"
+            },
+            {
+                question: "24. หากต้องการตรวจสอบผลลัพธ์ของคอนโซล (Log) ของคอนเทนเนอร์ชื่อ `mycontainer` ภายในช่วง 1 ชั่วโมงที่ผ่านมา ควรใช้คำสั่งใด?",
+                options: [
+                    "docker log --time 1h mycontainer",
+                    "docker logs --until 1h mycontainer",
+                    "docker logs --since 1h mycontainer",
+                    "docker logs -f mycontainer"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "พารามิเตอร์ `--since` ใช้ระบุช่วงเวลาที่ต้องการแสดงรายการหลังจากเวลานี้ เช่น `docker logs --since 1h` จะแสดงรายการที่เกิดขึ้นภายใน 1 ชั่วโมงที่แล้ว"
+            },
+            {
+                question: "25. ความแตกต่างที่สำคัญที่สุดระหว่างคำสั่ง `docker attach` และ `docker exec` คืออะไร?",
+                options: [
+                    "`attach` ใช้ได้กับ Image เท่านั้น ส่วน `exec` ใช้ได้กับ Container",
+                    "`attach` สร้างโพรเซสใหม่ ส่วน `exec` เข้าถึงโพรเซสหลักโดยตรง",
+                    "`exec` สร้างโพรเซสเชลล์ใหม่ ส่วน `attach` เข้าถึงโพรเซสหลักของ Container",
+                    "`exec` ต้องใช้ `sh` หรือ `bash` เสมอ ส่วน `attach` ไม่จำเป็น"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "คำสั่ง `docker attach` ใช้เข้าถึงโพรเซสหลักของ Container ส่วน `docker exec` ใช้สร้างโพรเซสเชลล์ใหม่ (เช่น `bash` หรือ `sh`) ใน Container"
+            },
+            {
+                question: "26. ไดรเวอร์เครือข่าย Docker แบบใดที่อนุญาตให้คอนเทนเนอร์ใช้ที่อยู่ IP วงเดียวกันกับ Docker Host ได้ โดยใช้ MAC Address ที่กำหนด?",
+                options: [
+                    "Bridge",
+                    "Host",
+                    "Overlay",
+                    "Macvlan"
+                ],
+                correctAnswerIndex: 3,
+                reasoning: "Macvlan เป็นไดรเวอร์ที่อนุญาตใหระบุที่อยูทางกายภาพของอินเตอรเฟสเครือขาย (MAC address) ใหกับอินเตอรเฟสเครือขายของคอนเทนเนอรได้"
+            },
+            {
+                question: "27. หากต้องการให้คอนเทนเนอร์ชื่อ `web-app` สามารถเชื่อมต่อกับอินเทอร์เน็ตได้ ควรตั้งให้คอนเทนเนอร์นั้นเชื่อมต่อกับเครือข่ายที่มีไดรเวอร์ใดเป็นค่าเริ่มต้น?",
+                options: [
+                    "host",
+                    "none",
+                    "bridge",
+                    "macvlan"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "ไดรเวอร์บริดจ์ (Bridge) เป็นไดรเวอร์เครือข่ายเริ่มตน และเหมาะสมหากตองการใหคอนเทนเนอรสามารถเชื่อมตอเครื่องภายนอก หรืออินเทอรเน็ต"
+            },
+            {
+                question: "28. คำสั่งใดใช้ในการตรวจสอบซับเน็ตและเกตเวย์ของเครือข่ายเสมือนชื่อ `my-net` (ในรูปแบบ JSON) โดยใช้โปรแกรม `jq` ช่วยประมวลผล?",
+                options: [
+                    "# docker network ls my-net",
+                    "# docker network inspect my-net -f \"{{json .Containers}}\" | jq",
+                    "# docker network inspect my-net -f \"{{json .IPAM.Config}}\" | jq",
+                    "# docker network create my-net"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "คำสั่ง `docker network inspect <network_name> -f \"{{json .IPAM.Config}}\" | jq` ใช้ในการตรวจสอบซับเน็ตของเครือข่ายและเกตเวย์ของเครือข่าย"
+            },
+            {
+                question: "29. ชุดคำสั่งใดใน Dockerfile ที่ใช้ในการเริ่มตนสรางอิมเมจโดยการตั้งคาอิมเมจพื้นฐาน (Base Image) สำหรับเพิ่มชุดคำสั่งอื่นตามมา?",
+                options: [
+                    "RUN",
+                    "CMD",
+                    "FROM",
+                    "COPY"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "ชุดคำสั่ง FROM ใชเริ่มตนสรางอิมเมจโดยการตั้งคาอิมเมจพื้นฐานสำหรับเพิ่มชุดคำสั่งอื่นตามมา"
+            },
+            {
+                question: "30. ชุดคำสั่งใดใน Dockerfile ที่ใช้รับคำสั่งในรูปแบบเชลล์ (Shell) เพื่อสั่งงานโปรแกรม เช่น การติดตั้งแพ็คเกจ การคอมไพลแอปพลิเคชัน และจะสร้างชั้นข้อมูลใหม่ 1 ชั้นต่อ 1 ชุดคำสั่ง?",
+                options: [
+                    "RUN",
+                    "CMD",
+                    "ENTRYPOINT",
+                    "VOLUME"
+                ],
+                correctAnswerIndex: 0,
+                reasoning: "ชุดคำสั่ง RUN จะรับคำสั่งในรูปแบบเชลล คำสั่งที่รับเป็นคำสั่งที่ใช้สั่งงานโปรแกรม ผลลัพธ์ของการใช้คำสั่งนี้จะไดชั้นขอมูลเพิ่ม 1 ชั้นต่อ 1 ชุดคำสั่งและบันทึกผลลัพธ์นั้นทันที"
+            },
+            {
+                question: "31. ความแตกต่างที่สำคัญระหว่างชุดคำสั่ง `ADD` และ `COPY` ใน Dockerfile คือข้อใด?",
+                options: [
+                    "`COPY` สร้างชั้นข้อมูลใหม่ แต่ `ADD` ไม่สร้าง",
+                    "`ADD` ใช้คัดลอกไฟล์/ไดเรกทอรีจากอิมเมจอื่น แต่ `COPY` ไม่ได้",
+                    "`ADD` รองรับการดาวน์โหลดจาก URL และคลายไฟล์บีบอัดอัตโนมัติ (เช่น .zip) แต่ `COPY` ไม่รองรับ",
+                    "`COPY` ใช้สำหรับคัดลอกไฟล์ภายในคอนเทนเนอร์เท่านั้น"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "ชุดคำสั่ง ADD รองรับการดาวน์โหลดจาก URL และคลายแฟ้มขอมูลบีบอัดอัตโนมัติ (เช่น .zip) ในขณะที่ COPY ใช้คัดลอกจากไดเรกทอรีท้องถิ่นหรือจากอิมเมจอื่น"
+            },
+            {
+                question: "32. ชุดคำสั่งใดใน Dockerfile ที่ **จะทำงานเสมอ** แม้ผู้ใช้จะระบุคำสั่งเริ่มตนการทำงานเพิ่มเติมในขณะที่สั่งรันคอนเทนเนอร์?",
+                options: [
+                    "RUN",
+                    "CMD",
+                    "ENTRYPOINT",
+                    "WORKDIR"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "ชุดคำสั่ง ENTRYPOINT จะทำงานเสมอแม้ระบุคำสั่งเพิ่มเติมในขณะที่สรางคอนเทนเนอร"
+            },
+            {
+                question: "33. ชุดคำสั่ง `ARG` ใน Dockerfile แตกต่างจากชุดคำสั่ง `ENV` อย่างไร?",
+                options: [
+                    "`ARG` ใช้สำหรับกำหนด Environment Variable ที่คงอยู่ตลอดไปใน Container, `ENV` ใช้แค่ตอน Build",
+                    "`ARG` สามารถรับค่าผานคำสั่ง `docker build` และคงอยู่ขณะ Build เท่านั้น, `ENV` คงอยู่จนถึงตอนรัน Container",
+                    "`ENV` ใช้สำหรับการกำหนด Version ของซอฟต์แวร์, `ARG` ใช้สำหรับการกำหนดชื่อไฟล์",
+                    "ทั้งสองชุดคำสั่งมีความสามารถเหมือนกันทุกประการ"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "ชุดคำสั่ง ARG สามารถรับคาผานคำสั่ง `docker build` และคาของตัวแปรที่ประกาศในชุดคำสั่งนี้จะคงอยูในขณะที่สรางอิมเมจเทานั้น ส่วน ENV จะมีคาคงอยูในขณะที่สรางอิมเมจและในขณะที่นำอิมเมจไปสรางคอนเทนเนอร"
+            },
+            {
+                question: "34. แนวทางการเขียน Dockerfile ที่ดีข้อใดต่อไปนี้ที่ช่วย **ลดขนาดของ Image** และ **เพิ่มความปลอดภัย** โดยป้องกันการเข้าถึง Source Code?",
+                options: [
+                    "ใช้ชุดคำสั่ง RUN ติดตั้งทุกอย่างในบรรทัดเดียว",
+                    "ใช้เพียงอิมเมจเดียวในการ Build และ Run",
+                    "ใช้การอ้างอิงอิมเมจหลายตัว (Multi-stage build) เพื่อคัดลอกเฉพาะไฟล์ที่คอมไพลแล้วไปเก็บไว้ในอิมเมจสุดท้าย",
+                    "ใช้ชุดคำสั่ง `ARG` แทน `ENV` เสมอ"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "การอ้างอิงอิมเมจหลายตัว (Multi-stage build) จะทำให้ขนาดของอิมเมจมีขนาดเล็กโดยเก็บข้อมูลเฉพาะแฟ้มขอมูลที่คอมไพลแลว ไมใช่รหัสตนฉบับรวมอยู่ด้วย"
+            },
+            {
+                question: "35. หากต้องการสร้างอิมเมจชื่อ `myapp` แท็ก `1.0` และต้องการบังคับให้ Docker **ไม่แคช** อิมเมจระหว่างคำสั่ง (เพื่อทดสอบการเปลี่ยนแปลง) ควรใช้คำสั่งใด?",
+                options: [
+                    "# docker build -t myapp:1.0 . --force",
+                    "# docker build -t myapp:1.0 . --no-cache",
+                    "# docker build -t myapp:1.0 . --pull",
+                    "# docker build -t myapp:1.0 . --no-stage"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "หากตองการใหด็อกเกอรบังคับไมแคชอิมเมจระหวางคำสั่ง สามารถใชพารามิเตอร `--no-cache`"
+            },
+            {
+                question: "36. แนวทางการเขียน Dockerfile ที่ดี ที่ระบุว่าควรรวมคำสั่ง `RUN`, `ADD`, และ `COPY` ไว้ในบรรทัดเดียวกัน โดยใช้เครื่องหมาย `&&` หรือ `\` ต่อท้ายบรรทัด มีจุดประสงค์หลักเพื่ออะไร?",
+                options: [
+                    "เพื่อประหยัดพลังงาน CPU ของ Docker Host",
+                    "เพื่อให้ Dockerfile ดูซับซ้อนน้อยลง",
+                    "เพื่อลดจำนวนชั้นข้อมูล (Layer) ของ Image",
+                    "เพื่อให้สามารถใช้ชุดคำสั่ง `ENTRYPOINT` ได้อย่างถูกต้อง"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "การรวมคำสั่งหลายคำสั่งไว้ในคำสั่ง RUN เพียงคำสั่งเดียวจะส่งผลให้จำนวนชั้นขอมูล (Layer) ของอิมเมจมีจำนวนที่ลดลง"
+            },
+            {
+                question: "37. หากต้องการตั้งชื่ออิมเมจเดิม `myapp:1.0` ให้มีชื่อใหม่เป็น `utarn/myapp:1.0` โดยไม่ต้อง Build Image ใหม่ ควรใช้คำสั่งใด?",
+                options: [
+                    "docker rename myapp:1.0 utarn/myapp:1.0",
+                    "docker tag myapp:1.0 utarn/myapp:1.0",
+                    "docker push myapp:1.0 utarn/myapp:1.0",
+                    "docker build -t utarn/myapp:1.0 myapp:1.0"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่ง `docker tag` ใช้ตั้งชื่ออิมเมจเดียวกันให้มีหลายชื่อ"
+            },
+            {
+                question: "38. หากคุณสั่งรันคอนเทนเนอร์ด้วยคำสั่ง `# docker run -dit --name alpine1 --network alpine-net alpine sh` คอนเทนเนอร์ alpine1 จะได้รับ IP Address ด้วยวิธีใด?",
+                options: [
+                    "ได้รับ IP คงที่ (Static IP) เป็น 172.17.0.2 เสมอ",
+                    "ได้รับ IP คงที่ตามที่ระบุในไฟล์ `/etc/hosts` ของโฮสต์",
+                    "ได้รับ IP โดยการจัดสรรอัตโนมัติ (DHCP) โดย Docker Host เป็นตัวบริหารจัดการ",
+                    "คอนเทนเนอร์จะไม่ได้รับ IP Address เพราะไม่ได้ระบุ `--ip`"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "เมื่อสร้างคอนเทนเนอร์โดยไม่ระบุที่อยู่ไอพี (พารามิเตอร์ `--ip`) คอนเทนเนอร์จะได้รับ IP Address โดยการจัดสรรอัตโนมัติผานโพรโตคอล DHCP"
+            },
+            {
+                question: "39. หากต้องการยกเลิกการเชื่อมต่อเครือข่าย `alpine-custom-net` จากคอนเทนเนอร์ `alpine1` โดยใช้คำสั่ง `docker network disconnect` การตั้งค่า IP Address คงที่ที่เคยกำหนดไว้ในเครือข่ายนั้นจะเกิดอะไรขึ้น?",
+                options: [
+                    "การตั้งค่า IP คงที่ จะถูกเก็บไว้ และนำกลับมาใช้ใหม่เมื่อเชื่อมต่อใหม่",
+                    "การตั้งค่า IP คงที่ จะถูกลบออกไปทั้งหมด และต้องตั้งค่าใหม่เมื่อเชื่อมต่อใหม่",
+                    "คอนเทนเนอร์จะเข้าสู่สถานะ 'Exited' ทันที",
+                    "การยกเลิกการเชื่อมต่อจะไม่สำเร็จหากมีการตั้งค่า IP คงที่"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่ง `docker network connect` ในแต่ละครั้งจะเปนการตั้งคาทับการตั้งคาเดิมสงผลใหการตั้งคาเดิมหายไป ดังนั้นในการเปลี่ยนหรือเชื่อมต่อใหม่ จะต้องระบุพารามิเตอร์การตั้งค่าเดิมทั้งหมดใหม่"
+            },
+            {
+                question: "40. การเชื่อมต่อระหว่างคอนเทนเนอร์ในเครือข่ายเสมือนของ Docker โดยใช้ 'ชื่อโฮสต์' (Hostname) แทน 'ที่อยู่ไอพี' (IP Address) มีข้อดีอย่างไร?",
+                options: [
+                    "ชื่อโฮสต์จะถูกกำหนดโดย DHCP เสมอ",
+                    "เป็นการเชื่อมต่อที่ไม่ยืดหยุ่นและไม่สนับสนุนใน Docker Swarm",
+                    "มีความยืดหยุ่นสูง เพราะชื่อโฮสต์จะถูกจัดการโดย DNS ของ Docker Host และยังคงทำงานได้แม้ IP จะเปลี่ยนไป",
+                    "การเชื่อมต่อด้วยชื่อโฮสต์ใช้ได้เฉพาะกับเครือข่าย `host` เท่านั้น"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "การเชื่อมตอผานชื่อโฮสตเป็นวิธีการที่ยืดหยุ่นสูง เพราะชื่อโฮสต์จะถูกจัดการโดย DNS ของ Docker Host และยังคงทำงานได้แม้ IP จะเปลี่ยนไป"
+            },
+            {
+                question: "41. รูปแบบการให้บริการ Cloud แบบใดที่ผู้ใช้บริการเข้าถึงบริการผ่านช่องทางเฉพาะที่ผู้ให้บริการจัดเตรียมไว้ให้ เช่น เครื่องมือเฉพาะ, ไลบรารี และผู้ให้บริการดูแลเรื่อง OS และความสามารถในการขยาย (Scalability) ให้?",
+                options: [
+                    "Software as a Service (SaaS)",
+                    "Platform as a Service (PaaS)",
+                    "Infrastructure as a Service (IaaS)",
+                    "Storage as a Service (STaaS)"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "Platform as a Service (PaaS) เป็นรูปแบบการให้บริการที่ผู้ใช้บริการเข้าถึงบริการผ่านช่องทางเฉพาะที่ผู้ให้บริการจัดเตรียมไว้ให้ และผู้ให้บริการจะดูแลเรื่องความสามารถในการขยายและการดูแลรักษาระบบ"
+            },
+            {
+                question: "42. ข้อใดคือความแตกต่างหลักระหว่างการประมวลผลแบบคลัสเตอร์ (Cluster Computing) และการประมวลผลแบบกริช (Grid Computing)?",
+                options: [
+                    "Cluster ใช้คอมพิวเตอร์ต่างชนิดกัน แต่ Grid ใช้ชนิดเดียวกัน",
+                    "Cluster เป็นระบบที่มีลักษณะคล้ายกันในเครือข่ายเฉพาะและแบ่งปันทรัพยากรร่วมกัน, Grid ถูกจัดการด้วยซอฟต์แวร์กลางเพื่อใช้กำลังการประมวลผลที่เหลือใช้ในองค์กร",
+                    "Grid ใช้สำหรับการประมวลผลทางวิทยาศาสตร์เท่านั้น, Cluster ใช้สำหรับธุรกิจเท่านั้น",
+                    "Cluster มักถูกใช้เพื่อการจำลองสถานการณ์, Grid ใช้เพื่อการประมวลผลศักยภาพสูง"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "Cluster Computing มีระบบการประมวลผลที่ประกอบด้วยเครื่องคอมพิวเตอร์ที่มีลักษณะคล้ายกันในเครือข่ายเฉพาะและแบ่งปันทรัพยากร ส่วน Grid Computing เครื่องคอมพิวเตอร์ถูกจัดการด้วยซอฟต์แวร์กลางเพื่อใช้เข้าถึงทรัพยากรของทุกเครื่องในเครือข่าย"
+            },
+            {
+                question: "43. หากผู้ใช้ต้องการเปลี่ยนจำนวนหน่วยประมวลผลกลางเสมือน (vCPU) ของเครื่อง KVM ควรทำอย่างไรจึงจะมีความเสถียรที่สุด?",
+                options: [
+                    "ใช้คำสั่ง `virsh setvcpus <vm_name> <count>` ทันที",
+                    "แก้ไขไฟล์ตั้งค่า XML ด้วยคำสั่ง `virsh edit <vm_name>` ในส่วน `<vcpu>` แล้วรีบูตเครื่องเสมือน",
+                    "ใช้คำสั่ง `virsh destroy <vm_name>` แล้วรัน `virsh start <vm_name>` ใหม่",
+                    "ติดตั้งโปรแกรม `virt-sysprep` ใหม่"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "การเปลี่ยนแปลงจะมีผลก็ต่อเมื่อรีบูตเครื่องคอมพิวเตอร์เสมือนก่อน แม้ว่า `virsh` จะมีพารามิเตอร์สำหรับเปลี่ยนจำนวนหน่วยประมวลผลกลางเสมือนทันที แต่ก็ไม่เป็นที่แนะนำเพราะทำให้เครื่องคอมพิวเตอร์เสมือนขาดความเสถียร"
+            },
+            {
+                question: "44. หากคุณสั่งรันคอนเทนเนอร์ด้วยคำสั่ง `docker run -it centos:7 bash` แล้วกดคีย์ลัด **CTRL + C** คอนเทนเนอร์จะเกิดอะไรขึ้น?",
+                options: [
+                    "คอนเทนเนอร์จะหยุดชั่วคราว (Pause)",
+                    "คอนเทนเนอร์จะยังทำงานอยู่ และเชลล์จะหลุดออกไป",
+                    "คอนเทนเนอร์จะรับสัญญาณ SIGHUP และปิดตัวลงทันที",
+                    "คอนเทนเนอร์จะเปลี่ยนเป็นโหมดพื้นหลัง (Detached mode)"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "วิธีการออกคอนโซลของคอนเทนเนอร์ที่ใช้ `docker attach` (ซึ่ง `docker run -it ...` มักจะเข้าสู่โพรเซสหลัก) จะต้องออกด้วยการกดปุ่มคีย์ลัด CTRL + P + Q เท่านั้น หากกด CTRL + C จะเปนการสงสัญญาณ SIGHUP ไปใหคอนเทนเนอรนี้ปดตัวลง"
+            },
+            {
+                question: "45. ข้อใดคือวัตถุประสงค์ของการใช้คำสั่ง `firewall-cmd --zone public --add-masquerade --permanent` ในการติดตั้ง Docker บน CentOS?",
+                options: [
+                    "เพื่อเปิดพอร์ต 9090 สำหรับ Cockpit",
+                    "เพื่ออนุญาตให้คอนเทนเนอร์สามารถเชื่อมต่ออินเทอร์เน็ตได้",
+                    "เพื่อกำหนด IP คงที่ให้กับเครือข่าย Docker",
+                    "เพื่อเปิดใช้งาน CPU Virtualization"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่งนี้เป็นการอนุญาตให้แพ็กเกต (ข้อมูล) วิ่งผ่าน (Masquerade) เพื่อให้คอนเทนเนอร์ที่สร้างจาก Docker สามารถเชื่อมต่ออินเทอร์เน็ตได้"
+            },
+            {
+                question: "46. หากต้องการสร้าง Docker Image ให้มีแท็กเป็น **เวอร์ชันล่าสุดเสมอ** ควรตั้งชื่อแท็กนั้นว่าอะไร?",
+                options: [
+                    "latest",
+                    "current",
+                    "latest-version",
+                    "release"
+                ],
+                correctAnswerIndex: 0,
+                reasoning: "หากเวลาสรางหรือเรียกใชงานอิมเมจไมระบุชื่อแท็ก ชื่อแท็กเริ่มตนจะเป็น latest เสมอ"
+            },
+            {
+                question: "47. คำสั่งใดใช้ในการเพิ่มดิสก์เสมือนใหม่ที่สร้างไว้แล้ว (`/path/to/disk.qcow2`) เข้าไปในเครื่องคอมพิวเตอร์เสมือน KVM ที่กำลังปิดอยู่ (`demo-centos`)?",
+                options: [
+                    "virsh add-disk demo-centos --source /path/to/disk.qcow2",
+                    "virsh attach-disk demo-centos --source /path/to/disk.qcow2 --target vdb --persistent",
+                    "qemu-img attach demo-centos /path/to/disk.qcow2",
+                    "virsh domblklist demo-centos --add /path/to/disk.qcow2"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "การเพิ่มดิสก์เสมือนใช้คำสั่ง `virsh attach-disk` และต้องระบุ `source`, `target` (ชื่อดิสก์ใหม่ เช่น vdb) และ `--persistent` (บันทึกถาวร)"
+            },
+            {
+                question: "48. ข้อใดคือความแตกต่างหลักระหว่าง `virsh managedsave` และ `virsh suspend`?",
+                options: [
+                    "`managedsave` บันทึกสถานะลงในดิสก์แล้วปิดเครื่อง, `suspend` พักการทำงานโดยคงข้อมูลไว้ใน RAM",
+                    "`managedsave` บันทึกสถานะเป็น Snapshot, `suspend` บันทึกสถานะเป็น Data Volume",
+                    "`suspend` บันทึกสถานะลงในดิสก์แล้วปิดเครื่อง, `managedsave` พักการทำงานโดยคงข้อมูลไว้ใน RAM",
+                    "ทั้งสองคำสั่งมีฟังก์ชันเหมือนกันทุกประการ"
+                ],
+                correctAnswerIndex: 0,
+                reasoning: "`virsh managedsave` บันทึกสถานะในหน่วยความจำหลักที่ใช้งานไว้ในฮาร์ดดิสก์ และปิดเครื่องไป (เหมือน Hibernate) ส่วน `virsh suspend` เป็นการพักการทำงานโดยคงข้อมูลใน RAM ไว้"
+            },
+            {
+                question: "49. หากคุณต้องการสร้างเครื่องคอมพิวเตอร์เสมือนใหม่ โดยใช้วิธีการคัดลอกการตั้งค่าและข้อมูลทั้งหมดจากเครื่องเดิม (`demo-centos`) ไปเป็นเครื่องใหม่ (`demo-centos-2`) ควรใช้คำสั่งใด?",
+                options: [
+                    "virsh edit demo-centos --new-name demo-centos-2",
+                    "virt-clone --original demo-centos --name demo-centos-2 --auto-clone",
+                    "virsh snapshot-create demo-centos --to demo-centos-2",
+                    "virt-sysprep -d demo-centos --clone demo-centos-2"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่ง `virt-clone --original <original_name> --name <new_name> --auto-clone` ใช้สำหรับทำสำเนา (Clone) เครื่องคอมพิวเตอร์เสมือน"
+            },
+            {
+                question: "50. ข้อใดคือคำสั่งที่ใช้ในการลบอิมเมจทั้งหมดที่ **ไม่ได้ถูกอ้างอิงจากคอนเทนเนอร์ใดๆ เลย** ใน Docker Host?",
+                options: [
+                    "docker image rm --all",
+                    "docker image prune",
+                    "docker container prune -f",
+                    "docker system cleanup"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่ง `docker image prune` ใช้สำหรับลบอิมเมจที่ไมไดใชงานแลวทั้งหมด"
+            },
+            {
+                question: "51. ในการตรวจสอบการทำงานของคอนเทนเนอร์ด้วยคำสั่ง `docker top <name>` คอลัมน์ **TIME** แสดงค่าอะไร?",
+                options: [
+                    "เวลาที่โพรเซสเริ่มทำงาน",
+                    "เวลาทั้งหมดที่โพรเซสใช้ CPU (CPU time)",
+                    "เปอร์เซ็นต์ของ CPU ที่ใช้ ณ ขณะนั้น",
+                    "รหัสของโพรเซสที่สร้างโพรเซสนี้มาอีกที"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คอลัมน์ TIME หมายถึง เวลาทั้งหมดของหน่วยประมวลผลกลางที่ถูกใชไป (CPU time)"
+            },
+            {
+                question: "52. หากต้องการให้คอนเทนเนอร์ `my-web` เริ่มทำงานพร้อมกับบริการ Docker Host ทุกครั้งที่มีการรีบูตเครื่อง ควรใช้คำสั่งใดในการตั้งค่า?",
+                options: [
+                    "docker run -d --restart=on-boot my-web",
+                    "docker update --restart=always my-web",
+                    "docker start my-web --auto",
+                    "docker run -dit my-web"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่ง `docker update --restart=always <name>` ใช้กำหนดให้คอนเทนเนอร์อยูในสถานะเริ่มการทำงานพรอมกับบริการของด็อกเกอร"
+            },
+            {
+                question: "53. ข้อใดคือคำสั่งที่ใช้ในการลบเฉพาะคอนเทนเนอร์ที่ **หยุดการทำงานไปแล้ว** ทั้งหมด โดยไม่ต้องระบุชื่อทีละคอนเทนเนอร์?",
+                options: [
+                    "docker rm $(docker ps -a -q)",
+                    "docker container prune -f",
+                    "docker kill $(docker ps -a -q)",
+                    "docker system cleanup"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่ง `docker container prune -f` ใช้สำหรับลบคอนเทนเนอร์ที่ไมไดทำงานแลวทั้งหมด"
+            },
+            {
+                question: "54. หากต้องการตรวจสอบว่าโมดูล `kvm` สำหรับการทำเสมือนถูกโหลดเข้าสู่แกนของระบบปฏิบัติการ Linux แล้วหรือยัง ควรใช้คำสั่งใด?",
+                options: [
+                    "virsh dominfo",
+                    "lsmod | grep kvm",
+                    "systemctl status libvirtd",
+                    "virt-host-validate"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่ง `lsmod | grep kvm` ใช้ในการตรวจสอบโมดูล kvm ว่าได้ถูกเปลี่ยนแกนของลีนุกซ์ให้เป็นไฮเปอร์ไวเซอร์แล้วหรือยัง"
+            },
+            {
+                question: "55. ไดรเวอร์เครือข่าย Docker แบบใดที่ถูกระบุว่า **ยกเลิกการทำงานของไดรเวอร์เครือข่าย** เพื่อไม่ให้คอนเทนเนอร์นั้นสามารถเชื่อมต่อกับคอนเทนเนอร์อื่นได้?",
+                options: [
+                    "Bridge",
+                    "Host",
+                    "Overlay",
+                    "None"
+                ],
+                correctAnswerIndex: 3,
+                reasoning: "ไดรเวอร์ None เป็นการระบุวายกเลิกการทำงานของไดรเวอร์เครือข่ายเพื่อไม่ใหคอนเทนเนอรนั้นสามารถเชื่อมตอกับคอนเทนเนอรอื่นได้"
+            },
+            {
+                question: "56. หากต้องการเข้าถึงหน้าจอคอนโซลของเครื่องคอมพิวเตอร์เสมือน KVM (รูปแบบ VNC) จากเครื่องคอมพิวเตอร์ภายนอก จะต้องทำการตั้งค่าใดในไฟล์ XML ของเครื่องเสมือนด้วยคำสั่ง `virsh edit`?",
+                options: [
+                    "เปลี่ยน `<vcpu placement='static'>`",
+                    "เปลี่ยน `<source bridge='virbr0'/>`",
+                    "เปลี่ยน `listen='127.0.0.1'` เป็น `listen='0.0.0.0'` ในส่วน `<graphics type='vnc'>`",
+                    "เพิ่มพารามิเตอร์ `--persistent`"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "การแก้ไขให้ยอมรับการเข้าถึง VNC Viewer จากเครื่องอื่น จำเป็นจะต้องแก้ไขไฟล์ XML โดยเปลี่ยน `listen='127.0.0.1'` เป็น `listen='0.0.0.0'` ในส่วน `<graphics type='vnc'>`"
+            },
+            {
+                question: "57. หากมีการอัพโหลดอิมเมจไปยัง Docker Hub โดยไม่ได้สร้างคลังอิมเมจ (Repository) ไว้ล่วงหน้า คลังอิมเมจที่สร้างขึ้นโดยอัตโนมัติจะมีสถานะเริ่มต้นเป็นอย่างไร?",
+                options: [
+                    "เป็นส่วนตัว (Private)",
+                    "เป็นสาธารณะ (Public)",
+                    "เป็นแบบจำกัดเฉพาะผู้ใช้งานในองค์กร",
+                    "เป็นแบบ Community Cloud"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "ในรีจีสตรีที่ให้บริการฟรีนั้น อิมเมจที่อัพโหลดขึ้นไปจะตองเปนสาธารณะ"
+            },
+            {
+                question: "58. ข้อใดคือความหมายของ 'โฮสต์' (Host) ในบริบทของเทคโนโลยีเสมือน (Virtualization)?",
+                options: [
+                    "ระบบปฏิบัติการที่ทำงานอยู่บนเครื่องคอมพิวเตอร์เสมือน",
+                    "แอปพลิเคชันเทคโนโลยีเสมือนที่เรียกว่า ไฮเปอร์ไวเซอร์",
+                    "เครื่องคอมพิวเตอร์ทางกายภาพที่ประมวลผลแอปพลิเคชันเทคโนโลยีเสมือน",
+                    "เครื่องคอมพิวเตอร์เสมือนที่ถูกติดตั้งอยู่บนไฮเปอร์ไวเซอร์"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "เครื่องทางกายภาพที่เรียกว่า โฮสต์ (Host) ประมวลผลแอปพลิเคชันเทคโนโลยีเสมือนที่เรียกว่า ไฮเปอร์ไวเซอร์"
+            },
+            {
+                question: "59. คำสั่งใดใช้ในการตรวจสอบจำนวนหน่วยประมวลผลกลางเสมือน (vCPU) และสถานการณ์ทำงานปัจจุบันของเครื่องเสมือน KVM?",
+                options: [
+                    "virsh vcpuinfo <vm_name>",
+                    "virsh dominfo <vm_name>",
+                    "virsh domblklist <vm_name>",
+                    "virsh domiflist <vm_name>"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่ง `virsh dominfo` ใช้ในการตรวจสอบจำนวนหน่วยประมวลผลกลางเสมือน ปริมาณหน่วยความจำหลัก และสถานการณ์ทำงานปัจจุบัน"
+            },
+            {
+                question: "60. การทำเสมือนรูปแบบใดที่ให้ประสิทธิภาพเต็มเสมือนทำงานกับฮาร์ดแวร์โดยตรง โดยไม่ต้องผ่านไฮเปอร์ไวเซอร์ และอาศัยส่วนขยายคำสั่งของ CPU (VT-x, SVM)?",
+                options: [
+                    "การทำเสมือนแบบเต็ม (Full virtualization)",
+                    "การทำเสมือนแบบด้านข้าง (Paravirtualization)",
+                    "การทำเสมือนโดยใช้ฮาร์ดแวร์ช่วย (Hardware assisted virtualization)",
+                    "การทำเสมือนแบบ Nested"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "การทำเสมือนโดยใช้ฮาร์ดแวร์ช่วยถูกออกแบบมาให้ประสิทธิภาพของระบบปฏิบัติการเกสต์ยังมีประสิทธิภาพเต็มเสมือนทำงานกับฮาร์ดแวร์โดยตรงโดยที่ไม่ผ่านไฮเปอร์ไวเซอร์"
+            },
+            {
+                question: "61. ข้อดีของการใช้บริการ Cloud ในด้านการบัญชีคืออะไร?",
+                options: [
+                    "ค่าใช้จ่ายในการซื้อฮาร์ดแวร์ถูกมองว่าเป็นสินทรัพย์",
+                    "การเช่ากำลังการประมวลผลและทรัพยากรจะถูกมองว่าเป็นงบดำเนินการ ซึ่งใช้ลดหย่อนภาษีได้โดยตรง",
+                    "ลดค่าใช้จ่ายในการจ้างพนักงานที่มีความรู้ความสามารถมาดูแลฮาร์ดแวร์",
+                    "สามารถควบคุมโครงสร้างพื้นฐานได้มากกว่า"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "การเช่ากำลังการประมวลผลและทรัพยากรจะถูกมองว่าเป็นงบดำเนินการ ซึ่งใช้ลดหย่อนภาษีได้โดยตรง"
+            },
+            {
+                question: "62. ข้อใดคือประโยชน์หลักของการรวมคำสั่งหลายคำสั่งไว้ในชุดคำสั่ง `RUN` เพียงคำสั่งเดียวใน Dockerfile?",
+                options: [
+                    "เพิ่มความซับซ้อนของ Dockerfile",
+                    "ทำให้สามารถใช้ชุดคำสั่ง `CMD` ได้ง่ายขึ้น",
+                    "ลดจำนวนชั้นข้อมูล (Layer) ของ Image",
+                    "เพิ่มขนาดของ Image ให้ใหญ่ขึ้น"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "การรวมคำสั่งหลายคำสั่งไว้ในคำสั่ง RUN เพียงคำสั่งเดียวจะส่งผลให้จำนวนชั้นขอมูล (Layer) ของอิมเมจมีจำนวนที่ลดลง"
+            },
+            {
+                question: "63. ข้อใดคือขั้นตอนแรกที่จำเป็นต้องทำก่อนการติดตั้งโปรแกรม KVM บนระบบปฏิบัติการ Linux (CentOS) ในเครื่องเสมือน (Hyper-V)?",
+                options: [
+                    "ติดตั้งโปรแกรม `virt-viewer`",
+                    "ตรวจสอบว่าหน่วยประมวลผลกลางเป็น AMD-V เท่านั้น",
+                    "เปิดการทำงานการทำเสมือนซ้อน (Nested Virtualization) ด้วยคำสั่ง `Set-VMProcessor`",
+                    "ติดตั้งแพ็กเกจ `cockpit`"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "เนื่องจากเป็นการทำเสมือนซ้อน (Nested Virtualization) ใน Hyper-V เราจะต้องเปิดการทำงานการทำเสมือนซ้อนก่อนด้วยคำสั่ง `Set-VMProcessor -VMName <VMName> -ExposeVirtualizationExtensions $true`"
+            },
+            {
+                question: "64. หากต้องการสร้างเครือข่ายเสมือนใหม่ใน Docker โดยไม่ได้ระบุ `subnet` หรือ `ip-range` เครือข่ายนั้นจะใช้ไดรเวอร์ใดและได้รับช่วง IP อย่างไร?",
+                options: [
+                    "ใช้ไดรเวอร์ Host และไม่ได้รับ IP",
+                    "ใช้ไดรเวอร์ Bridge และ Docker Host จะคนหาชวงของที่อยูไอพีที่ถูกจัดวาเปนเครือขายสวนตัว และจัดสรรให้โดยอัตโนมัติ",
+                    "ใช้ไดรเวอร์ None และต้องกำหนด IP เอง",
+                    "ใช้ไดรเวอร์ Overlay และต้องอยู่ใน Docker Swarm"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "ไดรเวอร์ Bridge เป็นค่าเริ่มต้น และเมื่อไม่ได้กำหนด Docker Host จะคนหาชวงของที่อยูไอพีที่ถูกจัดวาเปนเครือขายสวนตัว และจัดสรรที่อยูไอพีใหโดยอัตโนมัติ"
+            },
+            {
+                question: "65. ข้อใดคือประโยชน์ของการใช้คำสั่ง `docker exec -it <name> bash` แทน `docker attach <name>`?",
+                options: [
+                    "ใช้ได้เฉพาะกับคอนเทนเนอร์ที่อยู่ในโหมดปฏิสัมพันธ์เท่านั้น",
+                    "สร้างโพรเซสเชลล์ใหม่ ทำให้สามารถออกจากคอนโซลได้ด้วย `exit` โดยไม่ส่งผลกระทบต่อโพรเซสหลักของ Container",
+                    "ใช้ได้กับคอนเทนเนอร์ที่ไม่มีเชลล์ (Shell) เท่านั้น",
+                    "สามารถสั่งรันคำสั่งได้หลายคำสั่งพร้อมกัน"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "`docker exec` ใช้สร้างโพรเซสเชลล์ใหม่ ทำให้สามารถออกจากคอนโซลด้วย `exit` หรือ `CTRL + C` โดยไม่ส่งผลกระทบต่อโพรเซสหลักของ Container"
+            },
+            {
+                question: "66. คำสั่งใดที่ใช้ในการตรวจสอบการย้ายขอมูล (Port Forwarding) ไปยังคอนเทนเนอร์ผ่าน Firewall (NAT/Masquerade) บน Docker Host?",
+                options: [
+                    "ss -pant | egrep \"docker-proxy\"",
+                    "iptables -S DOCKER",
+                    "docker network ls",
+                    "firewall-cmd --list-all"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่ง `iptables -S DOCKER` ใช้ตรวจสอบกฎของไฟรวอลลที่เชื่อมต่อพอรตกับคอนเทนเนอร"
+            },
+            {
+                question: "67. หากต้องการสร้างดิสก์เสมือนใหม่ขนาด 5 GiB ชื่อ `data.qcow2` ให้เครื่อง KVM ควรใช้คำสั่งใด?",
+                options: [
+                    "qemu-img create -f raw /var/lib/libvirt/images/data.qcow2 5G",
+                    "qemu-img create -f qcow2 /var/lib/libvirt/images/data.qcow2 5G",
+                    "virsh domblkinfo data.qcow2 5G",
+                    "virsh create-disk data.qcow2 5G"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "การสร้างดิสก์ใหม่ใช้เครื่องมือ `qemu-img create -f qcow2` และระบุขนาดเป็น G (Gigabyte)"
+            },
+            {
+                question: "68. หากต้องการลบการตั้งค่าเครื่องคอมพิวเตอร์เสมือน (`demo-centos`) พร้อมลบ Snapshot ที่สร้างไว้ทั้งหมด แต่ **ไม่ลบแฟ้มข้อมูลดิสก์เสมือน** ควรทำอย่างไร?",
+                options: [
+                    "virsh undefine demo-centos",
+                    "virsh undefine demo-centos --remove-all-storage",
+                    "virsh undefine demo-centos --remove-snapshot-only",
+                    "virsh snapshot-delete-all demo-centos"
+                ],
+                correctAnswerIndex: 0,
+                reasoning: "คำสั่ง `virsh undefine <vm_name>` ใช้ลบเฉพาะการตั้งค่าเครื่องคอมพิวเตอร์เสมือน และโดยค่าเริ่มต้นจะไม่ลบดิสก์เสมือน"
+            },
+            {
+                question: "69. ข้อใดคือคำสั่งที่ใช้ในการตรวจสอบรายการของอินเตอร์เฟสเครือข่ายเสมือน (Virtual Network Interfaces) ที่ใช้งานอยู่ในเครื่องเสมือน KVM?",
+                options: [
+                    "virsh net-list",
+                    "virsh domiflist <vm_name>",
+                    "virsh domblklist <vm_name>",
+                    "virsh vcpuinfo <vm_name>"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่ง `virsh domiflist <vm_name>` ใช้ในการตรวจสอบจำนวน และชื่อของอินเตอร์เฟสเครือข่ายเสมือน ที่ใช้งานอยู่ในปัจจุบัน"
+            },
+            {
+                question: "70. การประมวลผลแบบใดที่เครื่องคอมพิวเตอร์ถูกจัดการด้วยซอฟต์แวร์กลาง (Middleware) เพื่อใช้เข้าถึงทรัพยากรของทุกเครื่องในเครือข่าย และนิยมใช้กำลังการประมวลผลที่เหลือใช้เพื่อลดค่าใช้จ่าย?",
+                options: [
+                    "การประมวลผลแบบขนาน (Parallel Computing)",
+                    "การประมวลผลแบบกริช (Grid Computing)",
+                    "การประมวลผลแบบคลัสเตอร์ (Cluster Computing)",
+                    "การประมวลผลแบบเครือข่าย (Network Computing)"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "การประมวลผลแบบกริช (Grid Computing) เป็นรูปแบบการประมวลผลที่เครื่องคอมพิวเตอร์ถูกจัดการด้วยซอฟต์แวร์กลาง (Middleware) เพื่อใช้เข้าถึงทรัพยากรของทุกเครื่องในเครือข่าย"
+            },
+            {
+                question: "71. ใน Dockerfile, การใช้ `COPY --from=<image_name>` ใน Multi-stage build มีจุดประสงค์เพื่ออะไร?",
+                options: [
+                    "ใช้เพื่อระบุ Image ที่ต้องการใช้เป็น Base Image สำหรับการรัน",
+                    "ใช้ในการคัดลอกไฟล์ที่ถูกคอมไพลแลวจาก Image ขั้นตอนก่อนหน้า (Build Stage) ไปยัง Image ขั้นตอนสุดท้าย (Run Stage)",
+                    "ใช้เพื่อกำหนดชื่อ Container เมื่อรัน",
+                    "ใช้เพื่อดาวน์โหลดไฟล์จาก URL"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "ชุดคำสั่ง `COPY --from=<image_name>` ใช้ในการคัดลอกแฟ้มขอมูลที่คอมไพลแลวจากอิมเมจอื่นเขาไปเก็บไวในอิมเมจที่กำลังสร้างอยู่"
+            },
+            {
+                question: "72. หากต้องการให้คอนเทนเนอร์สามารถเชื่อมตอถึงกันได้ โดยใช้ชื่อคอนเทนเนอร์แทน IP Address ต้องมั่นใจว่าคอนเทนเนอร์เหล่านั้นอยู่ในเครือข่ายเสมือนประเภทใด?",
+                options: [
+                    "Host Network",
+                    "None Network",
+                    "Bridge Network เดียวกัน",
+                    "Macvlan Network"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "คอนเทนเนอรที่สามารถเชื่อมตอหากันได้โดยใช้ชื่อโฮสต์จะต้องอยูใน Bridge Network เดียวกัน"
+            },
+            {
+                question: "73. คำสั่งใดใช้ในการแสดงรายการของ **เหตุการณ์** (Events) ทั้งหมดที่เกิดขึ้นกับ Image ชื่อ `httpd` ภายในช่วง 4 ชั่วโมงที่ผ่านมา?",
+                options: [
+                    "docker logs --since=4h httpd",
+                    "docker inspect httpd --history",
+                    "docker events --filter image=httpd --since=4h",
+                    "docker stats --image httpd"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "คำสั่ง `docker events` ใช้ตรวจสอบเหตุการณ์ที่เกิดขึ้น โดยพารามิเตอร์ `--filter image=<name>` และ `--since=<time>` ใช้กรองตามที่ต้องการ"
+            },
+            {
+                question: "74. หากคุณตั้งค่าเครือข่ายเสมือนด้วยคำสั่ง `docker network create` โดยระบุ `subnet` และ `ip-range` เอง เมื่อคุณรันคอนเทนเนอร์โดยไม่ได้ระบุ `--ip` คอนเทนเนอร์จะได้รับ IP อย่างไร?",
+                options: [
+                    "ได้รับ IP แรกของ Subnet",
+                    "ได้รับ IP โดยอัตโนมัติจากช่วงที่กำหนดใน `ip-range`",
+                    "ได้รับ IP คงที่จากช่วงนอก `ip-range`",
+                    "ไม่ได้รับ IP และอยู่ในเครือข่าย `none`"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "หากเราสรางคอนเทนเนอรโดยไมกำหนดที่อยูไอพีคงที่ ด็อกเกอรโฮสตจะกำหนดที่อยูไอพีใหอยูในชวงของ `ip-range` ที่กำหนดใหโดยอัตโนมัติ"
+            },
+            {
+                question: "75. ในการเพิ่มดิสก์เสมือนใหม่เข้าสู่เครื่อง KVM (vdb) หลังจากใช้ `virsh attach-disk` แล้ว ขั้นตอนต่อไปที่ต้องทำในระบบปฏิบัติการเกสต์คือข้อใด?",
+                options: [
+                    "สั่ง `virsh domblkstat <vm_name> vdb`",
+                    "สั่ง `fdisk /dev/vdb` เพื่อสร้างพาร์ทติชัน",
+                    "สั่ง `virsh shutdown <vm_name>`",
+                    "สั่ง `qemu-img info`"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "หลังจากที่แนบดิสก์ (Disk) เข้าสู่เครื่องเสมือนแล้ว ขั้นตอนต่อไปคือการจัดการดิสก์ภายในระบบปฏิบัติการเกสต์ โดยใช้คำสั่ง `fdisk /dev/vdb` เพื่อแบ่งพาร์ทติชันก่อน"
+            },
+            {
+                question: "76. การประมวลผลแบบใดที่รวมคอมพิวเตอร์หลายเครื่องเชื่อมต่อกันผ่านเครือข่าย ซึ่งอาจเป็นเครื่องรุ่นเดียวกันหรือต่างชนิดกัน แต่จะทำงานรวมกันเป็นระบบเดียว โดยมีจุดประสงค์เพื่อรองรับคุณลักษณะที่เป็นเอกลักษณ์ 2 คุณลักษณะ คือ Scalability และ Redundancy?",
+                options: [
+                    "การประมวลผลแบบขนาน (Parallel Computing)",
+                    "การประมวลผลศักยภาพสูง (High-performance Computing)",
+                    "การประมวลผลแบบกระจาย (Distributed Computing)",
+                    "การประมวลผลแบบเครือข่าย (Network Computing)"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "การประมวลผลแบบกระจาย (Distributed Computing) มีจุดประสงค์เพื่อรองรับคุณลักษณะที่เป็นเอกลักษณ์ 2 คุณลักษณะ คือ ความสามารถในการขยาย (Scalability) และการทำงานที่ซ้ำซ้อนกัน (Redundancy)"
+            },
+            {
+                question: "77. ข้อใดคือคำสั่งที่ใช้ในการตรวจสอบขนาดความจุ (Capacity) และขนาดพื้นที่ที่จองไว้จริง (Physical) ของดิสก์เสมือนชื่อ `vda` ในเครื่อง KVM?",
+                options: [
+                    "virsh dominfo <vm_name>",
+                    "virsh domblklist <vm_name>",
+                    "virsh domblkinfo <vm_name> vda --human",
+                    "qemu-img info <file>.qcow2"
+                ],
+                correctAnswerIndex: 2,
+                reasoning: "คำสั่ง `virsh domblkinfo <vm_name> vda` ใช้ในการตรวจสอบพื้นที่ดิสก์สูงสุด พื้นที่ดิสก์ที่จองไว้จริงบนโฮสต์ โดยสามารถใส่พารามิเตอร์ `--human` เพื่อให้อ่านง่ายขึ้น"
+            },
+            {
+                question: "78. หากต้องการสั่งบังคับปิดการเชื่อมต่อเครือข่าย `alpine-custom-net` จากคอนเทนเนอร์ `alpine1` แม้ว่าแอปพลิเคชันจะจองอินเตอร์เฟสเครือข่ายอยู่ก็ตาม ควรใช้คำสั่งใด?",
+                options: [
+                    "docker network disconnect --force alpine-custom-net alpine1",
+                    "docker network disconnect -f alpine-custom-net alpine1",
+                    "docker network kill alpine-custom-net alpine1",
+                    "docker network delete alpine-custom-net"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "สามารถบังคับยกเลิกการเชื่อมต่อคอนเทนเนอร์ได้ด้วยพารามิเตอร์ `-f`"
+            },
+            {
+                question: "79. ข้อใดคือความแตกต่างหลักระหว่าง `docker stop <name>` และ `docker kill <name>`?",
+                options: [
+                    "`stop` สั่งให้หยุดการทำงานอย่างนุ่มนวล (Graceful Shutdown) โดยส่งสัญญาณ SIGTERM, `kill` สั่งให้หยุดทันที (Force Shutdown) โดยส่งสัญญาณ SIGKILL",
+                    "`kill` ใช้ได้เฉพาะกับคอนเทนเนอร์ที่อยู่ในโหมดพื้นหลังเท่านั้น, `stop` ใช้ได้ทุกโหมด",
+                    "`stop` คือการหยุดชั่วคราว, `kill` คือการปิดอย่างสมบูรณ์",
+                    "ทั้งสองคำสั่งมีฟังก์ชันเหมือนกัน แต่ `kill` รันได้เร็วกว่า"
+                ],
+                correctAnswerIndex: 0,
+                reasoning: "คำสั่ง `docker stop` จะสั่งให้หยุดการทำงานอย่างนุ่มนวลเพื่อให้แอปพลิเคชันบันทึกข้อมูลก่อนปิด ส่วน `docker kill` จะสั่งให้บังคับหยุดการทำงานทันที"
+            },
+            {
+                question: "80. คำสั่งใดที่ใช้ในการกำหนดให้เครื่องคอมพิวเตอร์เสมือนใน Hyper-V เปิดการทำงานเทคโนโลยีเสมือนซ้อน (Nested Virtualization) เพื่อรองรับการติดตั้ง KVM บน Guest OS?",
+                options: [
+                    "Set-VM <VMName> -Nested",
+                    "Set-VMProcessor -VMName <VMName> -ExposeVirtualizationExtensions $true",
+                    "Enable-VMVirtualization -VMName <VMName>",
+                    "Update-VMConfiguration -VMName <VMName> -KVM"
+                ],
+                correctAnswerIndex: 1,
+                reasoning: "คำสั่ง `Set-VMProcessor -VMName <VMName> -ExposeVirtualizationExtensions $true` ใช้เปิดการทำงานการทำเสมือนซ้อน (Nested Virtualization) สำหรับ VM ใน Hyper-V"
+            }
+        ];
+
+        let score = 0;
+        const totalQuestions = quizData.length;
+        // Use unique storage keys to prevent conflicts
+        const storageKeyAnswers = 'cloud_quiz_answers_80_final_v5';
+        const storageKeyScore = 'cloud_quiz_score_80_final_v5';
+
+        let answers = JSON.parse(localStorage.getItem(storageKeyAnswers)) || {};
+        let scoreState = parseInt(localStorage.getItem(storageKeyScore)) || 0;
+
+        function updateScore() {
+            document.getElementById('score').textContent = `คะแนน: ${scoreState} / ${totalQuestions}`;
+            localStorage.setItem(storageKeyScore, scoreState);
+            localStorage.setItem(storageKeyAnswers, JSON.stringify(answers));
+        }
+
+        function renderQuiz() {
+            const quizContainer = document.getElementById('quiz-container');
+            quizContainer.innerHTML = '';
+
+            quizData.forEach((q, index) => {
+                const questionBlock = document.createElement('div');
+                questionBlock.className = 'question-block';
+                questionBlock.setAttribute('data-index', index);
+                
+                // Question Text
+                const qText = document.createElement('p');
+                qText.innerHTML = q.question;
+                questionBlock.appendChild(qText);
+
+                // Options
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+
+                q.options.forEach((optionText, optionIndex) => {
+                    const label = document.createElement('label');
+                    label.className = 'option';
+                    
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = 'q' + index;
+                    input.value = optionIndex;
+                    input.setAttribute('data-option-index', optionIndex);
+                    
+                    if (answers[index] !== undefined && answers[index] === optionIndex) {
+                        input.checked = true;
+                    }
+
+                    label.appendChild(input);
+                    label.appendChild(document.createTextNode(optionText));
+                    optionsDiv.appendChild(label);
+
+                    // Add click listener to select the option
+                    label.addEventListener('click', () => {
+                        if (!questionBlock.classList.contains('answered')) {
+                            optionsDiv.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                            label.classList.add('selected');
+                        }
+                    });
+                });
+                questionBlock.appendChild(optionsDiv);
+
+                // Confirm Button
+                const confirmBtn = document.createElement('button');
+                confirmBtn.className = 'confirm-btn';
+                confirmBtn.textContent = 'ยืนยันคำตอบ';
+                confirmBtn.onclick = () => checkAnswer(index);
+                questionBlock.appendChild(confirmBtn);
+
+                // Feedback Div
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.className = 'feedback';
+                feedbackDiv.innerHTML = `<strong>เหตุผล:</strong> ${q.reasoning}`;
+                questionBlock.appendChild(feedbackDiv);
+                
+                quizContainer.appendChild(questionBlock);
+            });
+
+            // Re-check answers to apply colors/state if coming from stored data
+            Object.keys(answers).forEach(index => {
+                const answerIndex = answers[index];
+                const qBlock = quizContainer.querySelector(`[data-index="${index}"]`);
+                if (qBlock) {
+                    checkAnswer(parseInt(index), answerIndex, true); // Use silent check
+                }
+            });
+            updateScore();
+        }
+
+        function checkAnswer(questionIndex, selectedAnswer = null, isSilent = false) {
+            const q = quizData[questionIndex];
+            const qBlock = document.querySelector(`[data-index="${questionIndex}"]`);
+            const optionsDiv = qBlock.querySelector('.options');
+            const confirmBtn = qBlock.querySelector('.confirm-btn');
+            const feedbackDiv = qBlock.querySelector('.feedback');
+            
+            let finalAnswer = selectedAnswer;
+
+            // 1. Get user selection if not provided (i.e., user clicked button)
+            if (finalAnswer === null) {
+                const selectedInput = qBlock.querySelector(`input[name="q${questionIndex}"]:checked`);
+                if (!selectedInput) {
+                    if (!isSilent) alert('กรุณาเลือกคำตอบก่อนยืนยัน');
+                    return;
+                }
+                finalAnswer = parseInt(selectedInput.value);
+            }
+
+            // 2. Mark as answered and disable controls
+            qBlock.classList.add('answered');
+            confirmBtn.disabled = true;
+            feedbackDiv.classList.add('show');
+            
+            optionsDiv.querySelectorAll('input').forEach(input => input.disabled = true);
+            
+            // 3. Apply visual feedback and update score (if not already answered)
+            let isCorrect = false;
+            
+            optionsDiv.querySelectorAll('.option').forEach((label, index) => {
+                // Highlight the true correct answer
+                if (index === q.correctAnswerIndex) {
+                    label.classList.add('correct-answer');
+                    if (index === finalAnswer) {
+                        isCorrect = true;
+                    }
+                }
+                
+                // Highlight the user's selected answer (Green if correct, Red if incorrect)
+                if (index === finalAnswer) {
+                    if (isCorrect) {
+                        label.classList.add('correct');
+                    } else {
+                        label.classList.add('incorrect');
+                    }
+                    label.classList.remove('selected'); // Remove selected state after checking
+                }
+            });
+
+            // 4. Update score state if this is a new answer
+            if (!answers.hasOwnProperty(questionIndex)) {
+                answers[questionIndex] = finalAnswer;
+                if (isCorrect) {
+                    scoreState++; 
+                }
+            }
+            
+            // 5. If checking silently (from stored data), apply visuals
+            if (isSilent) {
+                const storedAnswer = answers[questionIndex];
+                if (storedAnswer !== undefined) {
+                    const storedLabel = optionsDiv.querySelector(`input[value="${storedAnswer}"]`).closest('.option');
+                    if (storedAnswer === q.correctAnswerIndex) {
+                        storedLabel.classList.add('correct');
+                    } else {
+                        storedLabel.classList.add('incorrect');
+                    }
+                }
+            }
+
+            if (!isSilent) {
+                updateScore();
+            }
+        }
+
+        function showAllAnswers() {
+            const allBlocks = document.querySelectorAll('.question-block');
+            allBlocks.forEach((qBlock, index) => {
+                const q = quizData[index];
+                const optionsDiv = qBlock.querySelector('.options');
+                const confirmBtn = qBlock.querySelector('.confirm-btn');
+                const feedbackDiv = qBlock.querySelector('.feedback');
+                
+                // Ensure all feedback is shown and controls disabled
+                qBlock.classList.add('answered');
+                confirmBtn.disabled = true;
+                feedbackDiv.classList.add('show');
+                optionsDiv.querySelectorAll('input').forEach(input => input.disabled = true);
+                
+                // Highlight correct answer
+                optionsDiv.querySelectorAll('.option').forEach((label, optionIndex) => {
+                    if (optionIndex === q.correctAnswerIndex) {
+                        label.classList.add('correct-answer');
+                    }
+                });
+            });
+        }
+
+        function resetQuiz() {
+            if (confirm('คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตข้อสอบทั้งหมด? คะแนนและการตอบจะหายไป')) {
+                scoreState = 0;
+                answers = {};
+                localStorage.removeItem(storageKeyAnswers);
+                localStorage.removeItem(storageKeyScore);
+                renderQuiz(); // Re-render to clear all selections and classes
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderQuiz();
+            document.getElementById('reset-quiz').addEventListener('click', resetQuiz);
+            document.getElementById('show-all').addEventListener('click', showAllAnswers);
+        });
+    </script>
+</body>
+</html>
